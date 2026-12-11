@@ -2,6 +2,8 @@
 
 一个零依赖的 MCP（Model Context Protocol）服务器：一次接入 **Bing 中国、百度、360 搜索、搜狗**，把网页搜索结果以 JSON 列表返回给 AI 客户端。不包含 Google。
 
+支持 Claude Code、OpenCode、Claude Desktop 等所有 stdio MCP 客户端。
+
 仓库：<https://github.com/k2alzhang/cn-search-mcp>
 
 - 不需要任何 API Key
@@ -28,6 +30,8 @@
 cn-search-mcp/
 ├── server.py              # MCP 服务器（stdio，JSON-RPC 2.0）
 ├── test_server.py         # 端到端冒烟测试（会真实联网）
+├── .mcp.json              # Claude Code 项目级配置
+├── CLAUDE.md              # Claude Code 项目提示词
 ├── opencode.json.example  # OpenCode 配置示例
 ├── LICENSE                # MIT
 ├── .gitignore
@@ -53,6 +57,74 @@ python test_server.py
 
 要求 Python 3.9+，Termux、Linux、macOS、Windows 均可。`--engine` 还接受
 `360`、`百度`、`搜狗`、`必应`、`全部` 等别名。
+
+## 在 Claude Code 中配置
+
+仓库根目录已经提供 `.mcp.json`，Claude Code 在该项目目录启动时会识别
+`cn-web-search`。首次使用需要在 Claude Code 里通过 `/mcp` 或工作区信任对话框
+批准项目级 MCP 服务器。
+
+也可以直接用 CLI 注册到用户级（所有项目可用）：
+
+```bash
+claude mcp add --scope user cn-web-search -- \
+  python3 /absolute/path/to/cn-search-mcp/server.py
+```
+
+Termux 下建议使用绝对解释器路径，例如：
+
+```bash
+claude mcp add --scope user cn-web-search -- \
+  /data/data/com.termux/files/usr/bin/python3 \
+  /path/to/cn-search-mcp/server.py
+```
+
+检查连接：
+
+```bash
+claude mcp list
+claude mcp get cn-web-search
+```
+
+Windows 上如果命令是 `python` 而不是 `python3`，把 `.mcp.json` 和命令里的
+`python3` 改成 `python`，或写 Python 的绝对路径。
+
+在 Claude Code 会话内也可以运行 `/mcp` 查看状态或重新连接。
+
+如果还没有安装 Claude Code：
+
+```bash
+npm install -g @anthropic-ai/claude-code
+```
+
+> **Termux / Android 注意**：Claude Code 从 2.1.113 起改为原生二进制，
+> 官方没有发布 Android 包。Termux 上可以装最后一个纯 JS 版本
+> `npm install -g @anthropic-ai/claude-code@2.1.112` 并设置
+> `DISABLE_AUTOUPDATER=1`，或者使用 proot/glibc-runner 方案；
+> 最稳妥的方式仍然是在 macOS / Linux / Windows 上运行 Claude Code。
+> 本项目本身是标准 stdio MCP，不依赖 Claude Code 的安装方式。
+
+### Claude Code 提示词
+
+项目根目录已经包含 `CLAUDE.md`，Claude Code 会自动把它作为项目说明加载。
+也可以直接在会话里发送下面的提示词：
+
+```text
+需要查询网页资料、最新信息或验证事实时，优先调用 cn-web-search 的
+web_search 工具（Claude Code 中通常显示为 mcp__cn-web-search__web_search）。
+
+使用策略：
+- 中文综合搜索默认用 engine=bing；
+- 需要百度百科、中文社区或国内资料时用 engine=baidu；
+- 需要多来源交叉验证时用 engine=all，count=3~5；
+- 360 用 engine=so，搜狗用 engine=sogou。
+
+拿到结果后：
+1. 优先引用结果里的 title 和 url，不要编造链接；
+2. 多来源冲突时说明分歧，不要强行合并；
+3. 某个引擎失败时，根据 errors 说明原因并继续使用其他引擎；
+4. 搜索结果只是线索，关键结论尽量打开原文确认。
+```
 
 ## 在 OpenCode 中配置
 
