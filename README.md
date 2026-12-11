@@ -2,9 +2,7 @@
 
 一个零依赖的 MCP（Model Context Protocol）服务器：一次接入 **Bing 中国、百度、360 搜索、搜狗**，把网页搜索结果以 JSON 列表返回给 AI 客户端。不包含 Google。
 
-仓库里已经预置 Claude Code、Cursor、Windsurf/Devin、Cline、Roo Code、Kilo Code、Continue、Codex、Gemini CLI、Trae、Kiro、Zed、VS Code Copilot、OpenCode、Claude Desktop 等主流 AI 编程客户端的 MCP 配置。
-
-仓库：<https://github.com/k2alzhang/cn-search-mcp>
+仓库里已经预置 Claude Code、Cursor、Windsurf/Devin、Cline、Roo Code、Kilo Code、Continue、Codex、Gemini CLI、Trae、Kiro、Zed、VS Code Copilot、OpenCode、Claude Desktop 等主流 AI 编程客户端的 MCP 配置
 
 - 不需要任何 API Key
 - 只用 Python 标准库，无需 `pip install`
