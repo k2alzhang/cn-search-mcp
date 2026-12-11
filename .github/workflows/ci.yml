@@ -12,8 +12,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
+      # This repository uses the SHA-256 object format, so actions/checkout
+      # cannot fetch it yet. Download the source archive instead.
+      - name: Download source archive
+        run: |
+          mkdir -p src
+          curl -fsSL \
+            "https://codeload.github.com/${{ github.repository }}/tar.gz/${{ github.sha }}" \
+            | tar -xz -C src --strip-components=1
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -21,9 +27,11 @@ jobs:
           python-version: "3.11"
 
       - name: Compile Python sources
+        working-directory: src
         run: python -m py_compile server.py test_server.py
 
       - name: Validate platform configs
+        working-directory: src
         run: |
           python - <<'PY'
           import json
@@ -31,7 +39,7 @@ jobs:
           import tomllib
 
           root = pathlib.Path(".")
-          json_files = [
+          config_files = [
               ".mcp.json",
               ".cursor/mcp.json",
               ".roo/mcp.json",
@@ -46,7 +54,7 @@ jobs:
               "opencode.json.example",
           ]
 
-          for rel in json_files:
+          for rel in config_files:
               path = root / rel
               if rel.endswith(".toml"):
                   tomllib.loads(path.read_text(encoding="utf-8"))
@@ -59,4 +67,5 @@ jobs:
           PY
 
       - name: Check server entry point
+        working-directory: src
         run: python server.py --version
