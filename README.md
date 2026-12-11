@@ -2,15 +2,37 @@
 
 一个零依赖的 MCP（Model Context Protocol）服务器：一次接入 **Bing 中国、百度、360 搜索、搜狗**，把网页搜索结果以 JSON 列表返回给 AI 客户端。不包含 Google。
 
-支持 Claude Code、OpenCode、Claude Desktop 等所有 stdio MCP 客户端。
+仓库里已经预置 Claude Code、Cursor、Windsurf/Devin、Cline、Roo Code、Kilo Code、Continue、Codex、Gemini CLI、Trae、Kiro、Zed、VS Code Copilot、OpenCode、Claude Desktop 等主流 AI 编程客户端的 MCP 配置。
 
 仓库：<https://github.com/k2alzhang/cn-search-mcp>
 
 - 不需要任何 API Key
 - 只用 Python 标准库，无需 `pip install`
+- 不需要安装或编译任何 MCP 组件；客户端本身需已安装
 - 支持单引擎搜索，也支持 `engine="all"` 四引擎并发合并
-- 支持 OpenCode、Claude Desktop、MCP Inspector 等 stdio MCP 客户端
 - 返回标题、链接、摘要、显示域名、发布日期、引擎和排名
+
+## 支持平台
+
+| 平台 | 项目级配置 |
+| --- | --- |
+| Claude Code / VS Code Copilot | `.mcp.json` |
+| Cursor | `.cursor/mcp.json` |
+| Windsurf / Devin | `.devin/mcp_config.json` |
+| Roo Code | `.roo/mcp.json` |
+| Kilo Code | `.kilocode/mcp.json` |
+| Continue | `.continue/mcpServers/cn-web-search.json` |
+| Codex CLI | `.codex/config.toml` |
+| Gemini CLI | `.gemini/settings.json` |
+| Trae | `.trae/mcp.json` |
+| Kiro | `.kiro/settings/mcp.json` |
+| Zed | `.zed/settings.json` |
+| OpenCode | `opencode.json.example`（复制为 `opencode.json`） |
+| Cline / Claude Desktop / Copilot CLI | 见 [docs/platforms.md](docs/platforms.md) |
+
+克隆仓库并打开项目后，多数客户端会自动读取对应配置；首次使用需要在客户端里
+信任项目、批准 MCP 服务器或启用项目级 MCP。完整路径、全局配置和排错说明见
+[docs/platforms.md](docs/platforms.md)。
 
 ## 支持引擎
 
@@ -28,12 +50,25 @@
 
 ```
 cn-search-mcp/
-├── server.py              # MCP 服务器（stdio，JSON-RPC 2.0）
-├── test_server.py         # 端到端冒烟测试（会真实联网）
-├── .mcp.json              # Claude Code 项目级配置
-├── CLAUDE.md              # Claude Code 项目提示词
-├── opencode.json.example  # OpenCode 配置示例
-├── LICENSE                # MIT
+├── server.py
+├── test_server.py
+├── .mcp.json                        # Claude Code / VS Code Copilot
+├── .cursor/mcp.json                 # Cursor
+├── .devin/mcp_config.json           # Windsurf / Devin
+├── .roo/mcp.json                    # Roo Code
+├── .kilocode/mcp.json               # Kilo Code
+├── .continue/mcpServers/            # Continue
+├── .codex/config.toml               # Codex CLI
+├── .gemini/settings.json            # Gemini CLI
+├── .trae/mcp.json                   # Trae
+├── .kiro/settings/mcp.json          # Kiro
+├── .zed/settings.json               # Zed
+├── CLAUDE.md
+├── AGENTS.md
+├── opencode.json.example
+├── docs/platforms.md
+├── .github/workflows/ci.yml
+├── LICENSE
 ├── .gitignore
 └── README.md
 ```
@@ -128,7 +163,7 @@ web_search 工具（Claude Code 中通常显示为 mcp__cn-web-search__web_searc
 
 ## 在 OpenCode 中配置
 
-合并到项目根目录的 `opencode.json`，或全局
+把 `opencode.json.example` 复制为项目根目录 `opencode.json`，或合并到全局
 `~/.config/opencode/opencode.json` / `opencode.jsonc`：
 
 ```json

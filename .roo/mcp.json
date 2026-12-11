@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "cn-web-search": {
+      "command": "python3",
+      "args": [
+        "server.py"
+      ],
+      "disabled": false
+    }
+  }
+}

@@ -1,0 +1,62 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Compile Python sources
+        run: python -m py_compile server.py test_server.py
+
+      - name: Validate platform configs
+        run: |
+          python - <<'PY'
+          import json
+          import pathlib
+          import tomllib
+
+          root = pathlib.Path(".")
+          json_files = [
+              ".mcp.json",
+              ".cursor/mcp.json",
+              ".roo/mcp.json",
+              ".kilocode/mcp.json",
+              ".continue/mcpServers/cn-web-search.json",
+              ".codex/config.toml",
+              ".gemini/settings.json",
+              ".devin/mcp_config.json",
+              ".trae/mcp.json",
+              ".kiro/settings/mcp.json",
+              ".zed/settings.json",
+              "opencode.json.example",
+          ]
+
+          for rel in json_files:
+              path = root / rel
+              if rel.endswith(".toml"):
+                  tomllib.loads(path.read_text(encoding="utf-8"))
+                  print("toml ok:", rel)
+              else:
+                  json.loads(path.read_text(encoding="utf-8"))
+                  print("json ok:", rel)
+
+          print("all configs valid")
+          PY
+
+      - name: Check server entry point
+        run: python server.py --version
